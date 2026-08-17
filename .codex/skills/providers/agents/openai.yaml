@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Providers"
+  short_description: "Integrate provider-neutral music metadata adapters"
+  default_prompt: "Use $providers to add or review this music metadata provider integration."

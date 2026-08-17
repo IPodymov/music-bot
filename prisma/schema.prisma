@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String             @id @default(uuid())
+  telegramId   BigInt             @unique @map("telegram_id")
+  language     String?
+  createdAt    DateTime           @default(now()) @map("created_at")
+  lastSeenAt   DateTime           @updatedAt @map("last_seen_at")
+  searchEvents SearchEvent[]
+  history      UserTrackHistory[]
+
+  @@map("users")
+}
+
+model Artist {
+  id             String        @id @default(uuid())
+  name           String
+  normalizedName String        @unique @map("normalized_name")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  tracks         TrackArtist[]
+
+  @@index([name])
+  @@map("artists")
+}
+
+model Album {
+  id        String   @id @default(uuid())
+  title     String
+  createdAt DateTime @default(now()) @map("created_at")
+  tracks    Track[]
+
+  @@index([title])
+  @@map("albums")
+}
+
+model Track {
+  id              String             @id @default(uuid())
+  title           String
+  normalizedTitle String             @map("normalized_title")
+  durationMs      Int?               @map("duration_ms")
+  isrc            String?
+  albumId         String?            @map("album_id")
+  album           Album?             @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+  artists         TrackArtist[]
+  sources         TrackSource[]
+  searchEvents    SearchEvent[]
+  history         UserTrackHistory[]
+  audioSources    AudioSource[]
+  stats           TrackStats?
+
+  @@index([isrc])
+  @@index([normalizedTitle])
+  @@map("tracks")
+}
+
+model TrackArtist {
+  trackId  String @map("track_id")
+  artistId String @map("artist_id")
+  position Int
+  track    Track  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  artist   Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([trackId, artistId])
+  @@unique([trackId, position])
+  @@map("track_artists")
+}
+
+model TrackSource {
+  id              String   @id @default(uuid())
+  trackId         String   @map("track_id")
+  provider        String
+  providerTrackId String   @map("provider_track_id")
+  canonicalUrl    String?  @map("canonical_url")
+  metadataJson    Json     @map("metadata_json")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  track           Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerTrackId])
+  @@index([trackId])
+  @@map("track_sources")
+}
+
+model SearchEvent {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  trackId       String?  @map("track_id")
+  inputType     String   @map("input_type")
+  inputProvider String?  @map("input_provider")
+  inputHash     String   @map("input_hash")
+  status        String
+  latencyMs     Int      @map("latency_ms")
+  createdAt     DateTime @default(now()) @map("created_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track         Track?   @relation(fields: [trackId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([trackId, createdAt])
+  @@index([status, createdAt])
+  @@map("search_events")
+}
+
+model UserTrackHistory {
+  userId           String   @map("user_id")
+  trackId          String   @map("track_id")
+  firstRequestedAt DateTime @map("first_requested_at")
+  lastRequestedAt  DateTime @map("last_requested_at")
+  requestCount     Int      @default(1) @map("request_count")
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track            Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@id([userId, trackId])
+  @@index([userId, lastRequestedAt])
+  @@map("user_track_history")
+}
+
+model TrackStats {
+  trackId        String   @id @map("track_id")
+  searches1h     Int      @default(0) @map("searches_1h")
+  searches24h    Int      @default(0) @map("searches_24h")
+  searches7d     Int      @default(0) @map("searches_7d")
+  uniqueUsers24h Int      @default(0) @map("unique_users_24h")
+  uniqueUsers7d  Int      @default(0) @map("unique_users_7d")
+  trendScore     Float    @default(0) @map("trend_score")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  track          Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@map("track_stats")
+}
+
+model AudioSource {
+  id                  String   @id @default(uuid())
+  trackId             String   @map("track_id")
+  provider            String
+  externalId          String   @map("external_id")
+  telegramFileId      String?  @map("telegram_file_id")
+  distributionAllowed Boolean  @default(false) @map("distribution_allowed")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  track               Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, externalId])
+  @@index([trackId, distributionAllowed])
+  @@map("audio_sources")
+}

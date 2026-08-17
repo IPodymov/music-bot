@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product Analytics"
+  short_description: "Capture privacy-conscious track usage analytics"
+  default_prompt: "Use $analytics to add analytics events, aggregates, or product metrics for this feature."

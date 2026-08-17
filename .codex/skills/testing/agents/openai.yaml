@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Testing"
+  short_description: "Test track behavior at the right boundaries"
+  default_prompt: "Use $testing to design and implement focused tests for this change."

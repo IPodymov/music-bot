@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security and Compliance"
+  short_description: "Protect inputs, secrets, and music distribution rights"
+  default_prompt: "Use $security-and-compliance to review or implement this feature within security and content-rights constraints."

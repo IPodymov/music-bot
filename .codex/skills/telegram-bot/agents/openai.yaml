@@ -1,0 +1,4 @@
+interface:
+  display_name: "Telegram Bot Layer"
+  short_description: "Build thin and resilient grammY bot transports"
+  default_prompt: "Use $telegram-bot to implement this Telegram-facing behavior with thin grammY handlers."

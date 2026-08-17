@@ -1,0 +1,4 @@
+interface:
+  display_name: "Track Resolution"
+  short_description: "Resolve inputs into trustworthy canonical tracks"
+  default_prompt: "Use $track-resolution to implement or review this track resolution behavior."

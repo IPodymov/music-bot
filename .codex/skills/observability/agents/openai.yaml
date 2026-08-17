@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Observability"
+  short_description: "Add structured logs, metrics, and error codes"
+  default_prompt: "Use $observability to make this feature diagnosable with safe logs, metrics, and errors."

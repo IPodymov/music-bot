@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Data Storage"
+  short_description: "Evolve PostgreSQL models and repositories safely"
+  default_prompt: "Use $database to design and migrate persistence for this feature."

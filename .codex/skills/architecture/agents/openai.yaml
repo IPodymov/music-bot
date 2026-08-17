@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Architecture"
+  short_description: "Keep features inside modular-monolith boundaries"
+  default_prompt: "Use $architecture to place and implement this feature within the project architecture."
