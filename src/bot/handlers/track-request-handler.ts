@@ -5,7 +5,7 @@ import { formatTrackResponse } from "../messages/messages.js";
 
 export function registerTrackRequestHandler(
   bot: Bot<BotContext>,
-  trackRequests: TrackRequestService
+  trackRequests: TrackRequestService,
 ): void {
   bot.on("message:text", async (context) => {
     if (!context.from || !context.chat) {
@@ -13,11 +13,13 @@ export function registerTrackRequestHandler(
     }
     const result = await trackRequests.handle({
       telegramId: context.from.id.toString(),
-      ...(context.from.language_code ? { language: context.from.language_code } : {}),
+      ...(context.from.language_code
+        ? { language: context.from.language_code }
+        : {}),
       recipientId: context.chat.id.toString(),
       input: context.message.text,
       requestId: context.requestState.requestId,
-      telegramUpdateId: context.update.update_id
+      telegramUpdateId: context.update.update_id,
     });
     context.requestState.internalUserId = result.internalUserId;
     context.requestState.provider = result.provider;

@@ -19,16 +19,18 @@ const hostProviders = new Map<string, ProviderName>([
   ["listen.tidal.com", "tidal"],
   ["music.youtube.com", "youtube_music"],
   ["soundcloud.com", "soundcloud"],
-  ["www.soundcloud.com", "soundcloud"]
+  ["www.soundcloud.com", "soundcloud"],
 ]);
 
-const functionalQueryParameters: Readonly<Record<ProviderName, ReadonlySet<string>>> = {
+const functionalQueryParameters: Readonly<
+  Record<ProviderName, ReadonlySet<string>>
+> = {
   spotify: new Set(),
   apple_music: new Set(["i"]),
   deezer: new Set(),
   tidal: new Set(),
   youtube_music: new Set(["v"]),
-  soundcloud: new Set()
+  soundcloud: new Set(),
 };
 
 export function parseSupportedUrl(input: string): SupportedUrl | null {

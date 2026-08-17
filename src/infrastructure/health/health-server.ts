@@ -13,12 +13,14 @@ export async function startHealthServer(
   prisma: PrismaClient,
   redis: Redis,
   metrics: MetricsRegistry,
-  logger: Logger
+  logger: Logger,
 ): Promise<HealthServer> {
   const server = createServer(async (request, response) => {
     response.setHeader("Content-Type", "application/json; charset=utf-8");
     if (request.method !== "GET") {
-      response.writeHead(405).end(JSON.stringify({ status: "method_not_allowed" }));
+      response
+        .writeHead(405)
+        .end(JSON.stringify({ status: "method_not_allowed" }));
       return;
     }
     if (request.url === "/health") {
@@ -35,7 +37,10 @@ export async function startHealthServer(
       return;
     }
     if (request.url === "/metrics") {
-      response.setHeader("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+      response.setHeader(
+        "Content-Type",
+        "text/plain; version=0.0.4; charset=utf-8",
+      );
       response.writeHead(200).end(metrics.render());
       return;
     }
@@ -49,7 +54,10 @@ export async function startHealthServer(
       resolve();
     });
   });
-  logger.info({ event: "health_server_started", port }, "Health server started");
+  logger.info(
+    { event: "health_server_started", port },
+    "Health server started",
+  );
   return { close: () => closeServer(server) };
 }
 

@@ -1,5 +1,8 @@
 import type { ProviderName } from "../../../shared/types/provider.js";
-import { looksLikeUrl, parseSupportedUrl } from "../../../shared/validation/supported-url.js";
+import {
+  looksLikeUrl,
+  parseSupportedUrl,
+} from "../../../shared/validation/supported-url.js";
 
 export type InputType =
   | "spotify_url"
@@ -23,7 +26,7 @@ const providerInputTypes: Record<ProviderName, InputType> = {
   deezer: "deezer_url",
   tidal: "tidal_url",
   youtube_music: "youtube_music_url",
-  soundcloud: "soundcloud_url"
+  soundcloud: "soundcloud_url",
 };
 
 export class InputClassifier {
@@ -40,7 +43,7 @@ export class InputClassifier {
       return {
         type: providerInputTypes[supportedUrl.provider],
         provider: supportedUrl.provider,
-        normalizedInput: supportedUrl.canonicalInput
+        normalizedInput: supportedUrl.canonicalInput,
       };
     }
 

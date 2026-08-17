@@ -5,14 +5,14 @@ import type { ProviderName } from "../../shared/types/provider.js";
 export const startMessage = [
   "Отправь мне ссылку на трек из Spotify, Apple Music, Deezer, Tidal, YouTube Music или SoundCloud.",
   "",
-  "Также можешь написать запрос вида «исполнитель — трек»."
+  "Также можешь написать запрос вида «исполнитель — трек».",
 ].join("\n");
 
 export const helpMessage = [
   "Пришли ссылку на трек или текстовый запрос «исполнитель — трек».",
   "",
   "/history — последние 10 треков",
-  "/help — эта справка"
+  "/help — эта справка",
 ].join("\n");
 
 const providerLabels: Record<ProviderName, string> = {
@@ -21,7 +21,7 @@ const providerLabels: Record<ProviderName, string> = {
   deezer: "Deezer",
   tidal: "Tidal",
   youtube_music: "YouTube Music",
-  soundcloud: "SoundCloud"
+  soundcloud: "SoundCloud",
 };
 
 export function formatTrackResponse(result: TrackRequestResult): string {

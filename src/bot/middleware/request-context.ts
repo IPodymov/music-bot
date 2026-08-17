@@ -6,12 +6,12 @@ import type { BotContext } from "../context.js";
 
 export function requestContextMiddleware(
   logger: Logger,
-  metrics: MetricsRegistry
+  metrics: MetricsRegistry,
 ): MiddlewareFn<BotContext> {
   return async (context, next) => {
     context.requestState = {
       requestId: randomUUID(),
-      startedAt: performance.now()
+      startedAt: performance.now(),
     };
     try {
       await next();
@@ -27,10 +27,12 @@ export function requestContextMiddleware(
           internalUserId: context.requestState.internalUserId,
           provider: context.requestState.provider,
           trackId: context.requestState.trackId,
-          latencyMs: Math.round(performance.now() - context.requestState.startedAt),
-          status: context.requestState.status ?? "ignored"
+          latencyMs: Math.round(
+            performance.now() - context.requestState.startedAt,
+          ),
+          status: context.requestState.status ?? "ignored",
         },
-        "Telegram update processed"
+        "Telegram update processed",
       );
     }
   };

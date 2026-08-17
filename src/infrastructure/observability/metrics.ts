@@ -13,7 +13,7 @@ const defaultMetrics: ReadonlyArray<readonly [string, MetricKind]> = [
   ["queue_job_duration", "summary"],
   ["track_match_confidence", "summary"],
   ["track_resolution_failed_total", "counter"],
-  ["track_resolution_total", "counter"]
+  ["track_resolution_total", "counter"],
 ];
 
 type MetricSample = {
@@ -38,7 +38,11 @@ export class MetricsRegistry {
     this.register(name, "counter");
     const key = metricKey(name, labels);
     const current = this.samples.get(key);
-    this.samples.set(key, { name, labels, value: (current?.value ?? 0) + amount });
+    this.samples.set(key, {
+      name,
+      labels,
+      value: (current?.value ?? 0) + amount,
+    });
   }
 
   public set(name: string, value: number, labels: MetricLabels = {}): void {
@@ -62,10 +66,10 @@ export class MetricsRegistry {
     const lines: string[] = [];
     const populatedNames = new Set([
       ...[...this.samples.values()].map(({ name }) => name),
-      ...[...this.observations.values()].map(({ name }) => name)
+      ...[...this.observations.values()].map(({ name }) => name),
     ]);
     for (const [name, kind] of [...this.metricKinds].sort(([left], [right]) =>
-      left.localeCompare(right)
+      left.localeCompare(right),
     )) {
       lines.push(`# TYPE ${name} ${kind}`);
       if (!populatedNames.has(name)) {
@@ -78,9 +82,13 @@ export class MetricsRegistry {
       }
     }
     for (const sample of [...this.samples.values()].sort(compareMetrics)) {
-      lines.push(`${sample.name}${renderLabels(sample.labels)} ${sample.value}`);
+      lines.push(
+        `${sample.name}${renderLabels(sample.labels)} ${sample.value}`,
+      );
     }
-    for (const observation of [...this.observations.values()].sort(compareMetrics)) {
+    for (const observation of [...this.observations.values()].sort(
+      compareMetrics,
+    )) {
       const labels = renderLabels(observation.labels);
       lines.push(`${observation.name}_count${labels} ${observation.count}`);
       lines.push(`${observation.name}_sum${labels} ${observation.sum}`);
@@ -91,7 +99,9 @@ export class MetricsRegistry {
   private register(name: string, kind: MetricKind): void {
     const registeredKind = this.metricKinds.get(name);
     if (registeredKind && registeredKind !== kind) {
-      throw new Error(`Metric ${name} is already registered as ${registeredKind}`);
+      throw new Error(
+        `Metric ${name} is already registered as ${registeredKind}`,
+      );
     }
     this.metricKinds.set(name, kind);
   }
@@ -105,7 +115,9 @@ function metricKey(name: string, labels: MetricLabels): string {
 }
 
 function renderLabels(labels: MetricLabels): string {
-  const entries = Object.entries(labels).sort(([left], [right]) => left.localeCompare(right));
+  const entries = Object.entries(labels).sort(([left], [right]) =>
+    left.localeCompare(right),
+  );
   if (entries.length === 0) {
     return "";
   }
@@ -116,9 +128,15 @@ function renderLabels(labels: MetricLabels): string {
 }
 
 function escapeLabel(value: string): string {
-  return value.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll('"', '\\"');
+  return value
+    .replaceAll("\\", "\\\\")
+    .replaceAll("\n", "\\n")
+    .replaceAll('"', '\\"');
 }
 
-function compareMetrics(left: { name: string }, right: { name: string }): number {
+function compareMetrics(
+  left: { name: string },
+  right: { name: string },
+): number {
   return left.name.localeCompare(right.name);
 }

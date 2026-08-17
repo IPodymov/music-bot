@@ -22,7 +22,10 @@ export type BotDependencies = {
   getHistory: GetHistoryService;
 };
 
-export function configureBot(bot: Bot<BotContext>, dependencies: BotDependencies): void {
+export function configureBot(
+  bot: Bot<BotContext>,
+  dependencies: BotDependencies,
+): void {
   bot.use(requestContextMiddleware(dependencies.logger, dependencies.metrics));
   bot.use(idempotencyMiddleware(dependencies.idempotency, dependencies.logger));
   bot.use(rateLimitMiddleware(dependencies.rateLimiter));

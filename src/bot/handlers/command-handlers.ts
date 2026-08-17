@@ -1,11 +1,15 @@
 import type { Bot } from "grammy";
 import type { GetHistoryService } from "../../modules/history/application/get-history-service.js";
 import type { BotContext } from "../context.js";
-import { formatHistory, helpMessage, startMessage } from "../messages/messages.js";
+import {
+  formatHistory,
+  helpMessage,
+  startMessage,
+} from "../messages/messages.js";
 
 export function registerCommandHandlers(
   bot: Bot<BotContext>,
-  getHistory: GetHistoryService
+  getHistory: GetHistoryService,
 ): void {
   bot.command("start", async (context) => {
     context.requestState.status = "start";
@@ -23,8 +27,10 @@ export function registerCommandHandlers(
     }
     const result = await getHistory.execute({
       telegramId: context.from.id.toString(),
-      ...(context.from.language_code ? { language: context.from.language_code } : {}),
-      limit: 10
+      ...(context.from.language_code
+        ? { language: context.from.language_code }
+        : {}),
+      limit: 10,
     });
     context.requestState.internalUserId = result.internalUserId;
     context.requestState.status = "history";

@@ -1,6 +1,10 @@
 import type { ProviderTrackMetadata } from "../../../shared/types/provider.js";
 import type { CanonicalTrack } from "./canonical-track.js";
-import { normalizeIsrc, normalizeTrackText, trackVersionSignature } from "./track-normalization.js";
+import {
+  normalizeIsrc,
+  normalizeTrackText,
+  trackVersionSignature,
+} from "./track-normalization.js";
 
 export type MatchDecision = {
   track: CanonicalTrack;
@@ -11,7 +15,7 @@ export type MatchDecision = {
 export class CanonicalMatcher {
   public match(
     metadata: ProviderTrackMetadata,
-    candidates: readonly CanonicalTrack[]
+    candidates: readonly CanonicalTrack[],
   ): MatchDecision | null {
     const isrcMatch = this.findIsrcMatch(metadata, candidates);
     if (isrcMatch) {
@@ -22,11 +26,15 @@ export class CanonicalMatcher {
       candidate.sources?.some(
         (source) =>
           source.provider === metadata.provider &&
-          source.providerTrackId === metadata.providerTrackId
-      )
+          source.providerTrackId === metadata.providerTrackId,
+      ),
     );
     if (sourceMatch) {
-      return { track: sourceMatch, confidence: 0.99, matchMethod: "provider_id" };
+      return {
+        track: sourceMatch,
+        confidence: 0.99,
+        matchMethod: "provider_id",
+      };
     }
 
     const scored = candidates
@@ -39,30 +47,38 @@ export class CanonicalMatcher {
 
   private findIsrcMatch(
     metadata: ProviderTrackMetadata,
-    candidates: readonly CanonicalTrack[]
+    candidates: readonly CanonicalTrack[],
   ): CanonicalTrack | undefined {
     if (!metadata.isrc) {
       return undefined;
     }
     const inputIsrc = normalizeIsrc(metadata.isrc);
     return candidates.find(
-      (candidate) => candidate.isrc && normalizeIsrc(candidate.isrc) === inputIsrc
+      (candidate) =>
+        candidate.isrc && normalizeIsrc(candidate.isrc) === inputIsrc,
     );
   }
 
   private scoreIdentity(
     metadata: ProviderTrackMetadata,
-    track: CanonicalTrack
+    track: CanonicalTrack,
   ): MatchDecision | null {
-    if (trackVersionSignature(metadata.title) !== trackVersionSignature(track.title)) {
+    if (
+      trackVersionSignature(metadata.title) !==
+      trackVersionSignature(track.title)
+    ) {
       return null;
     }
 
     const inputTitle = normalizeTrackText(metadata.title);
     const candidateTitle = normalizeTrackText(track.title);
     const inputArtists = metadata.artists.map(normalizeTrackText);
-    const candidateArtists = track.artists.map((artist) => normalizeTrackText(artist.name));
-    const artistsMatch = inputArtists.some((artist) => candidateArtists.includes(artist));
+    const candidateArtists = track.artists.map((artist) =>
+      normalizeTrackText(artist.name),
+    );
+    const artistsMatch = inputArtists.some((artist) =>
+      candidateArtists.includes(artist),
+    );
     if (!artistsMatch) {
       return null;
     }
@@ -76,7 +92,12 @@ export class CanonicalMatcher {
     }
 
     if (inputTitle === candidateTitle) {
-      const confidence = durationDifference === undefined ? 0.86 : durationDifference <= 4_000 ? 0.94 : 0.82;
+      const confidence =
+        durationDifference === undefined
+          ? 0.86
+          : durationDifference <= 4_000
+            ? 0.94
+            : 0.82;
       return { track, confidence, matchMethod: "normalized_identity" };
     }
 
@@ -93,7 +114,9 @@ export class CanonicalMatcher {
 function tokenJaccard(left: string, right: string): number {
   const leftTokens = new Set(left.split(" ").filter(Boolean));
   const rightTokens = new Set(right.split(" ").filter(Boolean));
-  const intersection = [...leftTokens].filter((token) => rightTokens.has(token)).length;
+  const intersection = [...leftTokens].filter((token) =>
+    rightTokens.has(token),
+  ).length;
   const union = new Set([...leftTokens, ...rightTokens]).size;
   return union === 0 ? 0 : intersection / union;
 }

@@ -21,7 +21,7 @@ const versionPatterns: ReadonlyArray<readonly [string, RegExp]> = [
   ["radio_edit", /\bradio\s+edit\b/iu],
   ["sped_up", /\bsped\s+up\b/iu],
   ["slowed", /\bslowed\b/iu],
-  ["instrumental", /\binstrumental\b/iu]
+  ["instrumental", /\binstrumental\b/iu],
 ];
 
 export function trackVersionSignature(title: string): string {

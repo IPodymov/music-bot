@@ -6,7 +6,7 @@ export const ProviderNameSchema = z.enum([
   "deezer",
   "tidal",
   "youtube_music",
-  "soundcloud"
+  "soundcloud",
 ]);
 
 export type ProviderName = z.infer<typeof ProviderNameSchema>;
@@ -19,7 +19,7 @@ export const ProviderTrackMetadataSchema = z.object({
   artists: z.array(z.string().min(1)).min(1),
   album: z.string().min(1).optional(),
   durationMs: z.number().int().positive().optional(),
-  isrc: z.string().min(1).optional()
+  isrc: z.string().min(1).optional(),
 });
 
 export type ProviderTrackMetadata = z.infer<typeof ProviderTrackMetadataSchema>;

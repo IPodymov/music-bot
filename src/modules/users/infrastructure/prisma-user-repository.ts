@@ -2,7 +2,7 @@ import type { PrismaClient, User } from "@prisma/client";
 import type {
   AppUser,
   UpsertUserInput,
-  UserRepository
+  UserRepository,
 } from "../application/user-repository.js";
 
 export class PrismaUserRepository implements UserRepository {
@@ -14,19 +14,19 @@ export class PrismaUserRepository implements UserRepository {
       where: { telegramId },
       create: {
         telegramId,
-        language: input.language ?? null
+        language: input.language ?? null,
       },
       update: {
         lastSeenAt: new Date(),
-        ...(input.language ? { language: input.language } : {})
-      }
+        ...(input.language ? { language: input.language } : {}),
+      },
     });
     return mapUser(user);
   }
 
   public async findByTelegramId(telegramId: string): Promise<AppUser | null> {
     const user = await this.prisma.user.findUnique({
-      where: { telegramId: BigInt(telegramId) }
+      where: { telegramId: BigInt(telegramId) },
     });
     return user ? mapUser(user) : null;
   }
@@ -38,6 +38,6 @@ function mapUser(user: User): AppUser {
     telegramId: user.telegramId.toString(),
     ...(user.language ? { language: user.language } : {}),
     createdAt: user.createdAt,
-    lastSeenAt: user.lastSeenAt
+    lastSeenAt: user.lastSeenAt,
   };
 }

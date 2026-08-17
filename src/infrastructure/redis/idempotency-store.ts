@@ -3,7 +3,7 @@ import type { Redis } from "ioredis";
 export class TelegramUpdateIdempotencyStore {
   public constructor(
     private readonly redis: Redis,
-    private readonly ttlSeconds: number
+    private readonly ttlSeconds: number,
   ) {}
 
   public async claim(updateId: number): Promise<boolean> {
@@ -12,7 +12,7 @@ export class TelegramUpdateIdempotencyStore {
       "processing",
       "EX",
       this.ttlSeconds,
-      "NX"
+      "NX",
     );
     return result === "OK";
   }

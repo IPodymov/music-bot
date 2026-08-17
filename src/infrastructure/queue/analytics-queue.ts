@@ -71,7 +71,7 @@ export function createQueueInfrastructure(
 
   logger.info(
     { event: "queue_worker_started", queue: queueName, status: "running" },
-    "Analytics queue worker started"
+    "Analytics queue worker started",
   );
 
   return {
@@ -124,7 +124,7 @@ async function updateQueueDepth(
     "queue_depth",
     (counts.wait ?? 0) + (counts.active ?? 0) + (counts.delayed ?? 0),
     {
-    queue: queueName,
+      queue: queueName,
     },
   );
 }

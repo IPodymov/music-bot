@@ -5,7 +5,7 @@ import type { BotContext } from "../context.js";
 
 export function idempotencyMiddleware(
   store: TelegramUpdateIdempotencyStore,
-  logger: Logger
+  logger: Logger,
 ): MiddlewareFn<BotContext> {
   return async (context, next) => {
     const updateId = context.update.update_id;
@@ -16,9 +16,9 @@ export function idempotencyMiddleware(
           event: "telegram_update_duplicate",
           requestId: context.requestState.requestId,
           telegramUpdateId: updateId,
-          status: "duplicate"
+          status: "duplicate",
         },
-        "Duplicate Telegram update ignored"
+        "Duplicate Telegram update ignored",
       );
       return;
     }

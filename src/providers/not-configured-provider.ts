@@ -1,6 +1,12 @@
 import type { MusicMetadataProvider } from "../modules/tracks/application/provider-contracts.js";
-import { InvalidInputError, ProviderNotConfiguredError } from "../shared/errors/app-errors.js";
-import type { ProviderName, ProviderTrackMetadata } from "../shared/types/provider.js";
+import {
+  InvalidInputError,
+  ProviderNotConfiguredError,
+} from "../shared/errors/app-errors.js";
+import type {
+  ProviderName,
+  ProviderTrackMetadata,
+} from "../shared/types/provider.js";
 import { parseSupportedUrl } from "../shared/validation/supported-url.js";
 
 export abstract class NotConfiguredProvider implements MusicMetadataProvider {
